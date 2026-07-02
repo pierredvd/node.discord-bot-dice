@@ -1,0 +1,21 @@
+{
+  "name": "my-electron-app",
+  "version": "1.0.0",
+  "description": "Hello World!",
+  "main": "bootstrap.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . botdice --platform=win32 --arch=x64 --overwrite --out dist",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Jane Doe",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^42.1.0",
+    "discord.js": "^14.26.4",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "electron-packager": "^17.1.2"
+  }
+}

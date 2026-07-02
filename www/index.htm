@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+    <head>
+        <style>
+            body{
+                position: absolute;
+                top: 0px;
+                left: 0px;
+                display: block;
+                height: 100%;
+                width: 100%;
+                margin: 0px;
+                padding: 0px;
+                box-sizing: border-box;
+                color: #101010;
+                font-family: Arial;
+                font-size: 13px;
+                background-color: #f0f0f0;
+                overflow: hidden;
+            }
+            #log{
+                display: block;
+                height: 100%;
+                width: 100%;
+                padding: 20px;
+                margin: 0px;
+                box-sizing: border-box;
+            }
+            #log > li{
+                position: relative;
+                display: block;
+                min-height: 16px;
+                font-size: 12px;
+                font-family: 'Courier New';
+                padding: 0px 0px 0px 55px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            #log > li:before{
+                content: '';
+                position: absolute;
+                top: 0px;
+                left: 0px;
+                display: block;
+                height: 14px;
+                width: 50px;
+                text-align: center;
+                font-size: 11px;
+                font-family: Tahoma;
+                color: white;
+                line-height: 14px;
+                padding: 0px 5px;
+                border-radius: 8px;
+                box-sizing: border-box;
+            }
+            #log > li.debug:before{ 
+                content: 'debug';
+                background-color: grey; 
+            }
+            #log > li.info:before{ 
+                content: 'info';
+                color: black;
+                background-color: white; 
+            }
+            #log > li.success:before{ 
+                content: 'success';
+                background-color: green; 
+            }
+            #log > li.warning:before{ 
+                content: 'warning';
+                color: black;
+                background-color: yellow; 
+            }
+            #log > li.error:before{ 
+                content: 'error';
+                background-color: red; 
+            }
+            #log > li.critical:before{ 
+                content: 'critical';
+                background-color: black; 
+            }
+    </style>
+    </head>
+    <body>
+        <ul id="log"></ul>
+        <script type="text/javascript">
+            /*** Logger ***/
+            (() => {
+                function Logger(){
+
+                    const __this = this
+                    const __logs = []
+                    const __maxLogs = 30
+                    const __domLog = document.getElementById('log')
+
+                    function __construct(){
+                        Object.defineProperties(
+                            __this,
+                            {
+                                debug   : { value: (m) => {__trace(m, 0)}, writable: false, enumerable: true, configurable: false },
+                                log     : { value: (m) => {__trace(m, 1)}, writable: false, enumerable: true, configurable: false },
+                                info    : { value: (m) => {__trace(m, 1)}, writable: false, enumerable: true, configurable: false },
+                                success : { value: (m) => {__trace(m, 2)}, writable: false, enumerable: true, configurable: false },
+                                warning : { value: (m) => {__trace(m, 3)}, writable: false, enumerable: true, configurable: false },
+                                error   : { value: (m) => {__trace(m, 4)}, writable: false, enumerable: true, configurable: false },
+                                critical: { value: (m) => {__trace(m, 5)}, writable: false, enumerable: true, configurable: false },
+                            }
+                        )
+                    }
+                    function __trace(message, level){
+                        if(__logs.length>=__maxLogs){
+                            __logs = [__logs.length-__maxLogs, __logs.length]
+                        }
+                        __logs.push({"level": level, "message": message})
+                        __render()
+                    }
+                    function __render(){
+                        let node = null
+                        let log = null
+                        let level = ["debug", "info", "success", "warning", "error", "critical"]
+                        __domLog.style.display = 'none'
+                        __domLog.innerHTML = ''
+                        for(let i=0; i<__logs.length; i++){
+                            log = __logs[i]
+                            node = document.createElement('li')
+                            node.className = level[log['level']]
+                            node.innerHTML = log['message']
+                            __domLog.appendChild(node)
+                        }
+                        __domLog.style.display = 'block'
+                    }
+                    __construct()
+                }
+
+                Object.defineProperty(
+                    window, 
+                    'Logger', 
+                    { 
+                        value: new Logger(),
+                        writable: false, 
+                        enumerable: true, 
+                        configurable: false
+                    }
+                )
+            })()
+        </script>
+        <script type="text/javascript" defer>
+            Logger.log('Ui connecting')
+            const ws = new WebSocket('ws://localhost:8081');
+            ws.onopen = () => {
+                Logger.success('Ui connected')
+                ws.send('{"action": "login"}');
+            };
+            ws.onmessage = (event) => {
+                let data = JSON.parse(event.data)
+                let status = data.status
+                let message = data.message
+                if(status in Logger){
+                    Logger[status](message)
+                } else {
+                    Logger.info(message)
+                }
+            };
+            ws.onclose = () => { Logger.error('Ui connexion failed') };
+        </script>
+    </body>
+</html>
