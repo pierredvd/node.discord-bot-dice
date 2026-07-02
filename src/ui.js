@@ -22,7 +22,7 @@ function Ui(){
         },
         menuBarVisible  : false,
         file            : WWW_DIR+'index.htm',
-        openDevTools    : true
+        openDevTools    : false
     }
     var __localPort     = 8081
     var __server        = null
@@ -114,4 +114,4 @@ function Ui(){
 
 }
 
-module.exports = new Ui()
+module.exports = {Ui:new Ui(), app:app}

@@ -40,14 +40,15 @@ function DiscordBot(){
     }
     function __login(token){
         __fire('info', "Discord bot: starting...")
-        __bot.login(__config.token)
+        __bot.login(__config.token).catch((e) => {
+            __fire('error', 'Discord bot error : '+e)
+        })
         __bot.once('clientReady', () => {
             __bot.application.commands.create(__applicationCommand)
             __bot.on('interactionCreate', (interaction) => {
                 try{
                     if (!interaction.isCommand()) return;
                     let command = __parseCommand(interaction.options._hoistedOptions)
-                    console.log(interaction.user.globalName, command)
                     let response = __processCommand(command, interaction.user.globalName)
                     __fire('info', response)
                     interaction.reply(response);
@@ -56,9 +57,6 @@ function DiscordBot(){
                 }
             })
             __fire('success', 'Discord bot: online')
-        })            
-        __bot.on('error', (e) => {
-            __fire('error', 'Discord bot error : '+e)
         })
     }
     function __parseCommand(params){
